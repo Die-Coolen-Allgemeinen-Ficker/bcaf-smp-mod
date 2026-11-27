@@ -9,10 +9,11 @@ import java.net.http.HttpResponse.BodyHandlers;
 import static com.mongodb.client.model.Filters.eq;
 import com.mongodb.reactivestreams.client.MongoCollection;
 
+import bcaf.bcafsmpmod.database.MongoSubscriber;
 import bcaf.bcafsmpmod.database.codec.BcafAccount;
-import net.minecraft.network.message.MessageType;
-import net.minecraft.network.message.SignedMessage;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.server.level.ServerPlayer;
 
 public class ChatLink {
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
@@ -37,7 +38,7 @@ public class ChatLink {
         makeRequest(postBody);
     }
 
-    public static void forwardPlayerMessage (SignedMessage message, ServerPlayerEntity player, MessageType.Parameters messageTypeParams) {
+    public static void forwardPlayerMessage (PlayerChatMessage message, ServerPlayer player, ChatType.Bound boundChatType) {
         MongoCollection<BcafAccount> accounts = Bcafsmpmod.BCAFDB.getCollection("accounts", BcafAccount.class).withCodecRegistry(Bcafsmpmod.CODEC_REGISTRY);
         MongoSubscriber<BcafAccount> subscriber = new MongoSubscriber<BcafAccount>();
         subscriber.setCompleteCallback((ArrayList<BcafAccount> a) -> {
@@ -46,12 +47,12 @@ public class ChatLink {
                 account = a.get(0);
             String postBody;
             if (account == null) {
-                postBody = "{\"content\":\"" + message.getContent().getLiteralString() + "\",\"username\":\"" + player.getNameForScoreboard() + "\"}";
+                postBody = "{\"content\":\"" + message.decoratedContent().getString().replace("\"", "\\\"") + "\",\"username\":\"" + player.getName().getString() + "\"}";
             } else {
-                postBody = "{\"content\":\"" + message.getContent().getLiteralString() + "\",\"username\":\"" + account.name + " (" + player.getNameForScoreboard() + ")" + "\",\"avatar_url\":\"" + account.avatarUrl + "\"}";
+                postBody = "{\"content\":\"" + message.decoratedContent().getString().replace("\"", "\\\"") + "\",\"username\":\"" + account.name + " (" + player.getName().getString() + ")" + "\",\"avatar_url\":\"" + account.avatarUrl + "\"}";
             }
             makeRequest(postBody);
         });
-        accounts.find(eq("profile.minecraftUuid", player.getUuid().toString())).subscribe(subscriber);
+        accounts.find(eq("profile.minecraftUuid", player.getStringUUID())).subscribe(subscriber);
     }
 }

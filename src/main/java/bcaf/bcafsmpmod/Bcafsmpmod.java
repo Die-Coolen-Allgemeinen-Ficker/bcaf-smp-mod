@@ -3,8 +3,8 @@ package bcaf.bcafsmpmod;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.Text;
 
 import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 import static org.bson.codecs.configuration.CodecRegistries.fromProviders;
@@ -36,13 +36,14 @@ public class Bcafsmpmod implements ModInitializer {
 
 		// Chat link
 		ServerLifecycleEvents.SERVER_STARTED.register((MinecraftServer server) -> {
-			ChatLink.sendMessage("Server ist online.");
+			ChatLink.sendMessage("Server ist online auf `" + CONFIG.serverIp + ":" + server.getPort() + "`");
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register((MinecraftServer server) -> {
 			ChatLink.sendMessage("Server ist offline.");
+			MONGO_CLIENT.close();
 		});
 		ServerMessageEvents.CHAT_MESSAGE.register(ChatLink::forwardPlayerMessage);
-		ServerMessageEvents.GAME_MESSAGE.register((MinecraftServer server, Text text, boolean bool) -> {
+		ServerMessageEvents.GAME_MESSAGE.register((MinecraftServer server, Component text, boolean _) -> {
 			ChatLink.sendMessage(text.getString());
 		});
 

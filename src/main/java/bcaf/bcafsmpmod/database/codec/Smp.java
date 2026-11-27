@@ -19,7 +19,7 @@ import com.google.gson.JsonParser;
 import com.mongodb.reactivestreams.client.MongoCollection;
 
 import bcaf.bcafsmpmod.Bcafsmpmod;
-import bcaf.bcafsmpmod.MongoSubscriber;
+import bcaf.bcafsmpmod.database.MongoSubscriber;
 import net.fabricmc.loader.api.FabricLoader;
 
 public class Smp {
@@ -53,8 +53,9 @@ public class Smp {
                     JsonObject body = JsonParser.parseString(response.body().toString()).getAsJsonObject();
                     String username = body.get("name").getAsString();
                     whitelist += "{\"uuid\":\"" + uuid + "\",\"name\":\"" + username + "\"},";
-                    ops += "{\"uuid\":\"" + uuid + "\",\"name\":\"" + username + "\",\"level\":" + (uuid.equals("5ce339c6-bb60-4142-8a50-4aa5ef0ef256") ? "4" : "1") + ",\"bypassesPlayerLimit\":true},";
-                    Bcafsmpmod.LOGGER.info("Configured whitelist and ops for " + username);
+                    if (uuid.equals("5ce339c6-bb60-4142-8a50-4aa5ef0ef256"))
+                        ops += "{\"uuid\":\"" + uuid + "\",\"name\":\"" + username + "\",\"level\":\"4\",\"bypassesPlayerLimit\":true},";
+                    Bcafsmpmod.LOGGER.info("Configured whitelist for " + username);
                 } catch (Exception exception) {
                     Bcafsmpmod.LOGGER.error("Failed to request username for \"" + uuid + "\".");
                     exception.printStackTrace();

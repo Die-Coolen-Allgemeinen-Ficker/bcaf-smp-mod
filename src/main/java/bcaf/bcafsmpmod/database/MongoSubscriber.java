@@ -1,15 +1,19 @@
-package bcaf.bcafsmpmod;
+package bcaf.bcafsmpmod.database;
 
 import java.util.ArrayList;
 
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
 
+import bcaf.bcafsmpmod.Bcafsmpmod;
+
 public class MongoSubscriber<T> implements Subscriber<T> {
+    @FunctionalInterface
     public static interface NextCallback<T> {
         void callback(T t);
     }
     
+    @FunctionalInterface
     public static interface CompleteCallback<T> {
         void callback(ArrayList<T> received);
     }

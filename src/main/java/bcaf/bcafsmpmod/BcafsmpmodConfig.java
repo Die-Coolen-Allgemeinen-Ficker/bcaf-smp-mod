@@ -22,6 +22,7 @@ public class BcafsmpmodConfig {
 
     // Config values
     public String serverId = UUID.randomUUID().toString();
+    public String serverIp = "";
     public String mongodbConnectionString = "";
     public String chatLinkWebhookUrl = "";
     public String[] whitelistUuids = {};
